@@ -1,4 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  UseInterceptors,
+  UploadedFile,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { RecipeService } from './recipe.service.js';
 import { CreateRecipeDto } from './dto/create-recipe.dto.js';
 import { UpdateRecipeDto } from './dto/update-recipe.dto.js';
@@ -6,15 +18,19 @@ import { QueryRecipeDto } from './dto/query-recipe.dto.js';
 
 @Controller('recipe')
 export class RecipeController {
-  constructor(private readonly recipeService: RecipeService) {}
+  constructor(private readonly recipeService: RecipeService) { }
 
   @Post()
-  create(@Body() createRecipeDto: CreateRecipeDto) {
-    return this.recipeService.create(createRecipeDto);
+  @UseInterceptors(FileInterceptor('image'))
+  create(
+    @Body() createRecipeDto: CreateRecipeDto,
+    @UploadedFile() image?: Express.Multer.File,
+  ) {
+    return this.recipeService.create(createRecipeDto, image);
   }
 
   @Get()
-  findAll(@Query() query:QueryRecipeDto) {
+  findAll(@Query() query: QueryRecipeDto) {
     return this.recipeService.findAll(query);
   }
 
